@@ -55,15 +55,15 @@ class CompletionView(QTreeView):
     # don't define that in this stylesheet.
     STYLESHEET = """
         QTreeView {
-            font: {{ font['completion'] }};
-            background-color: {{ color['completion.bg'] }};
+            {{ font['completion'] }}
+            {{ color['completion.bg'] }}
             alternate-background-color: {{ color['completion.alternate-bg'] }};
             outline: 0;
             border: 0px;
         }
 
         QTreeView::item:disabled {
-            background-color: {{ color['completion.category.bg'] }};
+            {{ color['completion.category.bg'] }}
             border-top: 1px solid
                 {{ color['completion.category.border.top'] }};
             border-bottom: 1px solid
@@ -75,30 +75,16 @@ class CompletionView(QTreeView):
                 {{ color['completion.item.selected.border.top'] }};
             border-bottom: 1px solid
                 {{ color['completion.item.selected.border.bottom'] }};
-            background-color: {{ color['completion.item.selected.bg'] }};
+            {{ color['completion.item.selected.bg'] }}
         }
 
         QTreeView:item::hover {
             border: 0px;
         }
-
-        QTreeView QScrollBar {
-            width: {{ config.get('completion', 'scrollbar-width') }}px;
-            background: {{ color['completion.scrollbar.bg'] }};
-        }
-
-        QTreeView QScrollBar::handle {
-            background: {{ color['completion.scrollbar.fg'] }};
-            border: {{ config.get('completion', 'scrollbar-padding') }}px solid
-                    {{ color['completion.scrollbar.bg'] }};
-            min-height: 10px;
-        }
-
-        QTreeView QScrollBar::sub-line, QScrollBar::add-line {
-            border: none;
-            background: none;
-        }
     """
+
+    # FIXME style scrollbar
+    # https://github.com/The-Compiler/qutebrowser/issues/117
 
     resize_completion = pyqtSignal()
 

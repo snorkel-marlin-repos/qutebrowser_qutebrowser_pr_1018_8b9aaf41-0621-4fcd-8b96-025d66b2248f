@@ -27,25 +27,15 @@ from PyQt5.QtGui import QColor
 from qutebrowser.config import style
 
 
-@pytest.mark.parametrize('template, expected', [
-    ("{{ color['completion.bg'] }}", "black"),
-    ("{{ color['completion.fg'] }}", "red"),
-    ("{{ font['completion'] }}", "foo"),
-    ("{{ config.get('foo', 'bar') }}", "baz"),
-])
-def test_get_stylesheet(config_stub, template, expected):
+def test_get_stylesheet(config_stub):
     config_stub.data = {
-        'colors': {
-            'completion.bg': 'black',
-            'completion.fg': 'red',
-        },
-        'fonts': {
-            'completion': 'foo',
-        },
+        'colors': {'completion.bg': 'black'},
+        'fonts': {'completion': 'foo'},
         'foo': {'bar': 'baz'},
     }
+    template = "{{ color['completion.bg'] }}\n{{ font['completion'] }}"
     rendered = style.get_stylesheet(template)
-    assert rendered == expected
+    assert rendered == 'background-color: black;\nfont: foo;'
 
 
 class Obj(QObject):
@@ -69,9 +59,9 @@ def test_set_register_stylesheet(delete, qtbot, config_stub, caplog):
 
     records = caplog.records()
     assert len(records) == 1
-    assert records[0].message == 'stylesheet for Obj: bar'
+    assert records[0].message == 'stylesheet for Obj: font: bar;'
 
-    assert obj.rendered_stylesheet == 'bar'
+    assert obj.rendered_stylesheet == 'font: bar;'
 
     if delete:
         with qtbot.waitSignal(obj.destroyed):
@@ -82,9 +72,9 @@ def test_set_register_stylesheet(delete, qtbot, config_stub, caplog):
     config_stub.changed.emit('fonts', 'foo')
 
     if delete:
-        expected = 'bar'
+        expected = 'font: bar;'
     else:
-        expected = 'baz'
+        expected = 'font: baz;'
     assert obj.rendered_stylesheet == expected
 
 
@@ -92,8 +82,8 @@ class TestColorDict:
 
     @pytest.mark.parametrize('key, expected', [
         ('foo', 'one'),
-        ('foo.fg', 'two'),
-        ('foo.bg', 'three'),
+        ('foo.fg', 'color: two;'),
+        ('foo.bg', 'background-color: three;'),
     ])
     def test_values(self, key, expected):
         d = style.ColorDict()
@@ -115,3 +105,13 @@ class TestColorDict:
         d['foo'] = QColor()
         with pytest.raises(TypeError):
             d['foo']  # pylint: disable=pointless-statement
+
+
+@pytest.mark.parametrize('key, expected', [
+    ('foo', 'font: one;'),
+    ('bar', ''),
+])
+def test_font_dict(key, expected):
+    d = style.FontDict()
+    d['foo'] = 'one'
+    assert d[key] == expected

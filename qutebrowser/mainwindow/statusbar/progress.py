@@ -39,7 +39,7 @@ class Progress(QProgressBar):
         }
 
         QProgressBar::chunk {
-            background-color: {{ color['statusbar.progress.bg'] }};
+            {{ color['statusbar.progress.bg'] }}
         }
     """
 

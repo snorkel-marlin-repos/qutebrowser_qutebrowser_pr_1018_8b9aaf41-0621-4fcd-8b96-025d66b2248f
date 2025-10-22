@@ -64,8 +64,8 @@ class DownloadView(QListView):
 
     STYLESHEET = """
         QListView {
-            background-color: {{ color['downloads.bg.bar'] }};
-            font: {{ font['downloads'] }};
+            {{ color['downloads.bg.bar'] }}
+            {{ font['downloads'] }}
         }
 
         QListView::item {
