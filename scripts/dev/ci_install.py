@@ -43,9 +43,6 @@ TRAVIS_OS = os.environ.get('TRAVIS_OS_NAME', None)
 INSTALL_PYQT = TESTENV in ('py34', 'py35', 'unittests-nodisp', 'vulture',
                            'pylint')
 XVFB = TRAVIS_OS == 'linux' and TESTENV == 'py34'
-pip_packages = ['tox']
-if TESTENV in ['py34', 'py35']:
-    pip_packages.append('codecov')
 
 
 def apt_get(args):
@@ -83,8 +80,7 @@ if 'APPVEYOR' in os.environ:
     subprocess.check_call([r'C:\install-PyQt5.exe', '/S'])
 
     print("Installing tox...")
-    subprocess.check_call([r'C:\Python34\Scripts\pip', 'install', '-U'] +
-                          pip_packages)
+    subprocess.check_call([r'C:\Python34\Scripts\pip', 'install', 'tox'])
 
     print("Linking Python...")
     with open(r'C:\Windows\system32\python3.bat', 'w') as f:
@@ -92,9 +88,8 @@ if 'APPVEYOR' in os.environ:
 
     check_setup(r'C:\Python34\python')
 elif TRAVIS_OS == 'linux':
-    print("travis_fold:start:ci_install")
-    print("Installing via pip...")
-    subprocess.check_call(['sudo', 'pip', 'install'] + pip_packages)
+    print("sudo pip install tox/npm")
+    subprocess.check_call(['sudo', 'pip', 'install', 'tox'])
 
     print("Installing packages...")
     pkgs = []
@@ -116,7 +111,6 @@ elif TRAVIS_OS == 'linux':
         subprocess.check_call(['sudo', 'npm', 'install', '-g', 'eslint'])
     else:
         check_setup('python3')
-    print("travis_fold:end:ci_install")
 elif TRAVIS_OS == 'osx':
     print("brew update...")
     brew(['update'], silent=True)
@@ -127,8 +121,8 @@ elif TRAVIS_OS == 'osx':
         pkgs.append('pyqt5')
     brew(['install'] + pkgs)
 
-    print("Installing tox/codecov...")
-    subprocess.check_call(['sudo', 'pip3', 'install'] + pip_packages)
+    print("Installing tox...")
+    subprocess.check_call(['sudo', 'pip3', 'install', 'tox'])
 
     check_setup('python3')
 else:

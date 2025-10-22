@@ -203,10 +203,7 @@ def main_check():
     for msg in messages:
         print(msg.text)
 
-    if 'CI' in os.environ:
-        print("Keeping coverage.xml on CI.")
-    else:
-        os.remove('coverage.xml')
+    os.remove('coverage.xml')
     return 1 if messages else 0
 
 

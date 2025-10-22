@@ -140,7 +140,7 @@ def data(readonly=False):
              "end."),
 
             ('startpage',
-             SettingValue(typ.List(), 'https://duckduckgo.com'),
+             SettingValue(typ.List(), 'https://www.duckduckgo.com'),
              "The default page(s) to open at the start, separated by commas."),
 
             ('default-page',
@@ -381,7 +381,7 @@ def data(readonly=False):
              "What to display in the download filename input."),
 
             ('timestamp-format',
-             SettingValue(typ.TimestampTemplate(none_ok=True), '%Y-%m-%d'),
+             SettingValue(typ.String(none_ok=True), '%Y-%m-%d'),
              "How to format timestamps (e.g. for history)"),
 
             ('show',
@@ -413,14 +413,6 @@ def data(readonly=False):
              SettingValue(typ.Bool(), 'false'),
              "Whether to shrink the completion to be smaller than the "
              "configured size if there are no scrollbars."),
-
-            ('scrollbar-width',
-             SettingValue(typ.Int(minval=0), '12'),
-             "Width of the scrollbar in the completion window (in px)."),
-
-            ('scrollbar-padding',
-             SettingValue(typ.Int(minval=0), '2'),
-             "Padding of scrollbar handle in completion window (in px)."),
 
             readonly=readonly
         )),
@@ -781,11 +773,7 @@ def data(readonly=False):
              "Mode to use for hints."),
 
             ('chars',
-             SettingValue(typ.String(minlen=2, completions=[
-                 ('asdfghjkl', "Home row"),
-                 ('dhtnaoeu', "Home row (Dvorak)"),
-                 ('abcdefghijklmnopqrstuvwxyz', "All letters"),
-             ]), 'asdfghjkl'),
+             SettingValue(typ.String(minlen=2), 'asdfghjkl'),
              "Chars used for hint strings."),
 
             ('min-chars',
@@ -884,21 +872,13 @@ def data(readonly=False):
              SettingValue(typ.QssColor(), '#ff4444'),
              "Foreground color of the matched text in the completion."),
 
-            ('completion.scrollbar.fg',
-             SettingValue(typ.QssColor(), '${completion.fg}'),
-             "Color of the scrollbar handle in completion view."),
-
-            ('completion.scrollbar.bg',
-             SettingValue(typ.QssColor(), '${completion.bg}'),
-             "Color of the scrollbar in completion view"),
-
             ('statusbar.fg',
              SettingValue(typ.QssColor(), 'white'),
              "Foreground color of the statusbar."),
 
             ('statusbar.bg',
              SettingValue(typ.QssColor(), 'black'),
-             "Background color of the statusbar."),
+             "Foreground color of the statusbar."),
 
             ('statusbar.fg.error',
              SettingValue(typ.QssColor(), '${statusbar.fg}'),
@@ -967,14 +947,9 @@ def data(readonly=False):
              "Default foreground color of the URL in the statusbar."),
 
             ('statusbar.url.fg.success',
-             SettingValue(typ.QssColor(), 'white'),
-             "Foreground color of the URL in the statusbar on successful "
-             "load (http)."),
-
-            ('statusbar.url.fg.success.https',
              SettingValue(typ.QssColor(), 'lime'),
              "Foreground color of the URL in the statusbar on successful "
-             "load (https)."),
+             "load."),
 
             ('statusbar.url.fg.error',
              SettingValue(typ.QssColor(), 'orange'),

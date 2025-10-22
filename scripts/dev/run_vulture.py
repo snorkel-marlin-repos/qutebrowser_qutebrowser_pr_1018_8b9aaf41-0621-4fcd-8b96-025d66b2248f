@@ -25,7 +25,6 @@ import os
 import re
 import tempfile
 import inspect
-import argparse
 
 import vulture
 
@@ -118,17 +117,18 @@ def report(items):
     Based on vulture.Vulture.report, but we can't use that as we can't set the
     properties which get used for the items.
     """
-    output = []
+    unused_item_found = False
     for item in sorted(items, key=lambda e: (e.file.lower(), e.lineno)):
         relpath = os.path.relpath(item.file)
         path = relpath if not relpath.startswith('..') else item.file
-        output.append("%s:%d: Unused %s '%s'" % (path, item.lineno, item.typ,
-                                                 item))
-    return output
+        print("%s:%d: Unused %s '%s'" % (path, item.lineno, item.typ,
+                                         item))
+        unused_item_found = True
+    return unused_item_found
 
 
-def run(files):
-    """Run vulture over the given files."""
+def main():
+    """Run vulture over all files."""
     with tempfile.NamedTemporaryFile(mode='w', delete=False) as whitelist_file:
         for line in whitelist_generator():
             whitelist_file.write(line + '\n')
@@ -136,15 +136,15 @@ def run(files):
         whitelist_file.close()
 
         vult = vulture.Vulture(exclude=[], verbose=False)
-        vult.scavenge(files + [whitelist_file.name])
+        vult.scavenge(['qutebrowser', 'scripts', whitelist_file.name])
 
         os.remove(whitelist_file.name)
 
     filters = {
         'unused_funcs': filter_func,
-        'unused_props': lambda item: False,
-        'unused_vars': lambda item: False,
-        'unused_attrs': lambda item: False,
+        'unused_props': lambda: False,
+        'unused_vars': lambda: False,
+        'unused_attrs': lambda: False,
     }
 
     items = []
@@ -156,19 +156,7 @@ def run(files):
             if not filtered:
                 items.append(item)
 
-    return report(items)
-
-
-def main():
-    """Run vulture over all files."""
-    parser = argparse.ArgumentParser()
-    parser.add_argument('files', nargs='*',
-                        default=['qutebrowser', 'scripts'])
-    args = parser.parse_args()
-    out = run(args.files)
-    for line in out:
-        print(line)
-    sys.exit(bool(out))
+    sys.exit(report(items))
 
 
 if __name__ == '__main__':
